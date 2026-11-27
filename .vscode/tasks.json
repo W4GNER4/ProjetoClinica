@@ -1,0 +1,74 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Iniciar site local",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"http.server",
+				"8000",
+				"--bind",
+				"127.0.0.1"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Iniciar site local",
+			"type": "shell",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$root = (Get-Location).Path; $listener = [System.Net.HttpListener]::new(); $listener.Prefixes.Add('http://127.0.0.1:8000/'); $listener.Start(); Write-Output 'Serving http://127.0.0.1:8000/'; while ($listener.IsListening) { $context = $listener.GetContext(); try { $relative = [Uri]::UnescapeDataString($context.Request.Url.AbsolutePath.TrimStart('/')); if ([string]::IsNullOrWhiteSpace($relative)) { $relative = 'index.html' }; $file = [IO.Path]::GetFullPath([IO.Path]::Combine($root, $relative)); if (!$file.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) -or !(Test-Path -LiteralPath $file -PathType Leaf)) { $context.Response.StatusCode = 404 } else { $extension = [IO.Path]::GetExtension($file).ToLowerInvariant(); $types = @{ '.html' = 'text/html; charset=utf-8'; '.css' = 'text/css; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'; '.svg' = 'image/svg+xml' }; if ($types.ContainsKey($extension)) { $context.Response.ContentType = $types[$extension] } else { $context.Response.ContentType = 'application/octet-stream' }; $bytes = [IO.File]::ReadAllBytes($file); $context.Response.ContentLength64 = $bytes.Length; $context.Response.OutputStream.Write($bytes, 0, $bytes.Length) } } catch { Write-Error $_; $context.Response.StatusCode = 500 } finally { $context.Response.Close() } }"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Iniciar site no navegador",
+			"type": "shell",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$root = (Get-Location).Path; $listener = [System.Net.HttpListener]::new(); $listener.Prefixes.Add('http://127.0.0.1:8000/'); $listener.Start(); Write-Output 'Serving http://127.0.0.1:8000/'; while ($listener.IsListening) { $context = $listener.GetContext(); try { $relative = [Uri]::UnescapeDataString($context.Request.Url.AbsolutePath.TrimStart('/')); if ([string]::IsNullOrWhiteSpace($relative)) { $relative = 'index.html' }; $file = [IO.Path]::GetFullPath([IO.Path]::Combine($root, $relative)); if (!$file.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) -or !(Test-Path -LiteralPath $file -PathType Leaf)) { $context.Response.StatusCode = 404 } else { $extension = [IO.Path]::GetExtension($file).ToLowerInvariant(); $types = @{ '.html' = 'text/html; charset=utf-8'; '.css' = 'text/css; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'; '.svg' = 'image/svg+xml' }; if ($types.ContainsKey($extension)) { $context.Response.ContentType = $types[$extension] } else { $context.Response.ContentType = 'application/octet-stream' }; $bytes = [IO.File]::ReadAllBytes($file); $context.Response.ContentLength64 = $bytes.Length; $context.Response.OutputStream.Write($bytes, 0, $bytes.Length) } } catch { Write-Error $_; $context.Response.StatusCode = 500 } finally { $context.Response.Close() } }"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Visualizar site em tempo real",
+			"type": "shell",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"tools\\serve.ps1"
+			],
+			"isBackground": true,
+			"problemMatcher": [
+				{
+					"owner": "custom",
+					"fileLocation": "absolute",
+					"pattern": [
+						{
+							"regexp": "^(.*)$",
+							"message": 1
+						}
+					],
+					"background": {
+						"activeOnStart": true,
+						"beginsPattern": "Serving http://127\\.0\\.0\\.1:8000/",
+						"endsPattern": "(?!)"
+					}
+				}
+			]
+		}
+	]
+}
